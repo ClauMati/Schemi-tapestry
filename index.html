@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tapestry Master Pro</title>
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3063/3063822.png">
+    <style>
+        :root { --p: #d81b60; --s: #00acc1; --bg: #1a1a1a; --accent: #ffd700; }
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, system-ui, sans-serif; background: var(--bg); margin: 0; padding: 0; color: white; overflow: hidden; width: 100%; height: 100dvh; }
+        
+        /* ===== SETUP SCREEN ===== */
+        #setup { position: fixed; inset: 0; z-index: 3000; background: #f7f7f7; color: #333; overflow-y: auto; padding-bottom: 40px; }
+        .setup-header { background: var(--p); padding: 24px 20px 20px; text-align: center; color: white; }
+        .setup-header h1 { margin: 0 0 4px; font-size: 1.8rem; }
+        .setup-header p { margin: 0; opacity: 0.85; font-size: 0.9rem; }
+        .setup-body { padding: 20px; max-width: 480px; margin: 0 auto; }
+
+        /* Section cards */
+        .section-card { background: white; border-radius: 16px; padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+        .section-title { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--p); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+        .section-title::after { content: ''; flex: 1; height: 1px; background: #eee; }
+        
+        /* Campione block */
+        .campione-block { background: #fff8e1; border: 2px solid #ffd54f; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+        .campione-block label { font-size: 0.75rem; font-weight: 700; color: #a57c00; display: block; margin-bottom: 10px; }
+        .campione-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+        .campione-row span { font-size: 0.85rem; color: #555; white-space: nowrap; }
+        .campione-row input.small { width: 64px; padding: 8px; border: 2px solid #ffd54f; border-radius: 8px; font-size: 1rem; text-align: center; background: white; flex-shrink: 0; }
+        .campione-row input.small:focus { border-color: var(--p); outline: none; }
+
+        /* Result preview (calculated) */
+        .calc-preview { background: #e8f5e9; border: 2px solid #a5d6a7; border-radius: 12px; padding: 14px; margin-top: 4px; }
+        .calc-preview .calc-title { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #388e3c; margin-bottom: 10px; }
+        .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .calc-item { text-align: center; }
+        .calc-item .big-num { font-size: 2rem; font-weight: 900; color: var(--p); line-height: 1; }
+        .calc-item .big-num span { font-size: 1rem; font-weight: 600; color: #888; }
+        .calc-item .label { font-size: 0.72rem; color: #555; margin-top: 2px; }
+        .calc-formula { font-size: 0.72rem; color: #777; margin-top: 10px; border-top: 1px solid #c8e6c9; padding-top: 8px; line-height: 1.6; }
+
+        /* Standard inputs */
+        .grid-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .input-group { text-align: left; }
+        .input-group label { font-size: 0.72rem; font-weight: 700; color: #888; display: block; margin-bottom: 5px; letter-spacing: 0.05em; }
+        .input-group input, .input-group select { width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 10px; font-size: 1rem; transition: border-color 0.2s; background: #fafafa; }
+        .input-group input:focus { border-color: var(--p); outline: none; background: white; }
+
+        /* Action buttons */
+        .actions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .btn-action { padding: 16px 8px; border-radius: 14px; border: 2px solid #e5e5e5; background: #fff; font-size: 1.3rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.15s; }
+        .btn-action:active { transform: scale(0.95); background: #f5f5f5; }
+        .btn-action span { font-size: 0.68rem; font-weight: 700; color: #888; letter-spacing: 0.04em; }
+        .btn-action.photo { border-color: var(--s); }
+        .btn-action.guide { border-color: var(--p); }
+
+        /* ===== WORK UI ===== */
+        #work-ui { position: relative; z-index: 1000; background: #222; border-bottom: 2px solid var(--p); display: none; }
+        .nav-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px; gap: 6px; }
+        .btn-zoom { background: #444; color: white; border: 1px solid #555; width: 44px; height: 44px; border-radius: 10px; font-size: 1.2rem; cursor: pointer; }
+        .btn-nav { background: #333; color: white; border: 1px solid #444; padding: 12px; border-radius: 12px; flex: 1; font-weight: bold; font-size: 0.85rem; cursor: pointer; }
+        .btn-next { background: var(--p) !important; border: none !important; }
+
+        .info-bar { padding: 10px; background: #2a2a2a; border-top: 1px solid #3d3d3d; font-family: monospace; }
+        #instruction-text { color: var(--accent); font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; }
+        #instruction-sub { color: #aaa; font-size: 0.78rem; margin-bottom: 4px; }
+        .summary { font-size: 0.82rem; color: #bbb; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+        #legenda { background: #1a1a1a; padding: 10px 12px; overflow-x: auto; display: flex; gap: 8px; border-top: 1px solid #333; }
+        .dot { width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px; font-weight: bold; border: 2px solid rgba(255,255,255,0.2); transition: 0.2s; cursor: pointer; }
+        .dot.done { opacity: 0.2; transform: scale(0.82); border-color: transparent; }
+
+        /* ===== VIEWPORT ===== */
+        #viewport { position: relative; width: 100%; flex: 1; overflow: hidden; background: #111; touch-action: none; height: calc(100dvh - 290px); }
+
+        /* ===== LANDSCAPE ===== */
+        @media (orientation: landscape) {
+            #setup { overflow-y: auto; }
+
+            #app-layout {
+                flex-direction: row !important;
+            }
+
+            /* Sidebar sinistra con controlli */
+            #work-ui {
+                display: flex !important;
+                flex-direction: column;
+                width: 190px;
+                min-width: 190px;
+                max-width: 190px;
+                height: 100dvh;
+                border-bottom: none;
+                border-right: 2px solid var(--p);
+                overflow-y: auto;
+                flex-shrink: 0;
+            }
+            .nav-bar {
+                flex-direction: column;
+                padding: 10px 8px;
+                gap: 6px;
+            }
+            .nav-bar button, .nav-bar div { width: 100%; }
+            .btn-zoom { width: 100% !important; height: 40px; }
+            .btn-nav { padding: 10px; font-size: 0.8rem; }
+            #rNum { font-size: 1.8rem !important; padding: 6px 0; text-align: center; }
+
+            /* Viewport occupa tutto il resto */
+            #viewport {
+                height: 100dvh !important;
+                flex: 1 !important;
+            }
+
+            /* Legenda compatta nella sidebar */
+            #legenda {
+                flex-wrap: wrap;
+                overflow-x: unset;
+                overflow-y: auto;
+                flex: 1;
+                align-content: flex-start;
+            }
+            .dot { width: 32px; height: 32px; font-size: 10px; }
+            .info-bar { font-size: 0.72rem; padding: 8px; }
+            #instruction-text { font-size: 0.78rem; }
+            #instruction-sub { font-size: 0.7rem; }
+        }
+        #zoom-container { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+        table { border-collapse: collapse; background: white; }
+        td { border: 0.5px solid #eee; width: 44px; height: 44px; text-align: center; color: #000; font-weight: bold; font-size: 10px; }
+        .r-idx { background: #333 !important; color: var(--accent) !important; position: sticky; left: 0; z-index: 10; width: 48px !important; border-right: 2px solid var(--accent); font-size: 11px; }
+        .active-row td { border-top: 3px solid var(--accent) !important; border-bottom: 3px solid var(--accent) !important; opacity: 1 !important; }
+        .dim-row { opacity: 0.25; }
+
+        /* ===== MINIMAP ===== */
+        #minimap { position: fixed; right: 14px; bottom: 18px; width: 76px; height: 76px; border: 2px solid var(--accent); border-radius: 12px; z-index: 2000; background: #000; display: none; pointer-events: none; }
+        #minimap canvas { width: 100%; height: 100%; image-rendering: pixelated; border-radius: 10px; }
+
+        /* ===== MODAL ===== */
+        #info-modal { display: none; position: fixed; inset: 0; background: white; z-index: 4000; color: #333; overflow-y: auto; padding-bottom: 40px; }
+        .guide-header { background: var(--p); color: white; padding: 25px; text-align: center; }
+        .guide-body { padding: 20px; line-height: 1.6; }
+
+        input[type=file] { display: none; }
+    </style>
+</head>
+<body>
+
+<!-- ============================= SETUP ============================= -->
+<div id="setup">
+    <div class="setup-header">
+        <h1>🧶 Tapestry Master</h1>
+        <p>Calcola catenelle e righe dal tuo campione</p>
+    </div>
+    <div class="setup-body">
+
+        <!-- CAMPIONE -->
+        <div class="section-card">
+            <div class="section-title">📐 Il Tuo Campione</div>
+            <div class="campione-block">
+                <label>Inserisci i dati del tuo campione reale:</label>
+                <div class="campione-row">
+                    <span>In</span>
+                    <input type="number" class="small" id="sampleCm" value="10" min="1" oninput="calcSample()">
+                    <span>cm ho fatto</span>
+                </div>
+                <div class="campione-row">
+                    <input type="number" class="small" id="sampleW" value="20" min="1" oninput="calcSample()">
+                    <span>maglie (larghezza)</span>
+                </div>
+                <div class="campione-row">
+                    <input type="number" class="small" id="sampleH" value="20" min="1" oninput="calcSample()">
+                    <span>righe (altezza)</span>
+                </div>
+                <div class="campione-row" style="margin-top:12px; padding-top:10px; border-top:1px solid #ffd54f;">
+                    <span style="font-size:0.78rem; color:#a57c00;">🔗 Catenelle in</span>
+                    <input type="number" class="small" id="sampleChainCm" value="10" min="1" oninput="calcSample()">
+                    <span>cm →</span>
+                    <input type="number" class="small" id="sampleChain" value="13" min="1" oninput="calcSample()">
+                    <span style="font-size:0.78rem;">cat.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIMENSIONI LAVORO -->
+        <div class="section-card">
+            <div class="section-title">📏 Dimensioni Finali</div>
+            <div class="grid-inputs">
+                <div class="input-group">
+                    <label>Larghezza (cm)</label>
+                    <input type="number" id="cmW" value="15" min="1" oninput="calcSample()">
+                </div>
+                <div class="input-group">
+                    <label>Altezza (cm)</label>
+                    <input type="number" id="cmH" value="15" min="1" oninput="calcSample()">
+                </div>
+            </div>
+
+            <!-- RISULTATO CALCOLATO -->
+            <div class="calc-preview" id="calc-preview">
+                <div class="calc-title">✅ Risultato Calcolato</div>
+                <div class="calc-grid">
+                    <div class="calc-item">
+                        <div class="big-num" id="res-chains">—</div>
+                        <div class="label">CATENELLE DI AVVIO<br><small>(+1 per voltare)</small></div>
+                    </div>
+                    <div class="calc-item">
+                        <div class="big-num" id="res-rows">—</div>
+                        <div class="label">RIGHE DA LAVORARE</div>
+                    </div>
+                    <div class="calc-item">
+                        <div class="big-num" id="res-stitches">—</div>
+                        <div class="label">MAGLIE PER RIGA</div>
+                    </div>
+                    <div class="calc-item">
+                        <div class="big-num" id="res-total">—</div>
+                        <div class="label">MAGLIE TOTALI</div>
+                    </div>
+                </div>
+                <div class="calc-formula" id="res-formula"></div>
+            </div>
+        </div>
+
+        <!-- DETTAGLIO COLORI -->
+        <div class="section-card">
+            <div class="section-title">🎨 Impostazioni Schema</div>
+            <div class="input-group">
+                <label>DETTAGLIO COLORI</label>
+                <select id="colorLimit">
+                    <option value="4" selected>4 Colori (Semplice)</option>
+                    <option value="8">8 Colori (Medio)</option>
+                    <option value="16">16 Colori (Dettagliato)</option>
+                    <option value="0">Colori Originali</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- SHAPE / IMAGE -->
+        <div class="section-card">
+            <div class="section-title">🖼️ Scegli il Disegno</div>
+            <div class="actions-grid">
+                <button class="btn-action" onclick="drawShape('heart')">❤️<span>Cuore</span></button>
+                <button class="btn-action" onclick="drawShape('star')">⭐<span>Stella</span></button>
+                <button class="btn-action" onclick="drawShape('paws')">🐾<span>Zampina</span></button>
+                <button class="btn-action photo" onclick="document.getElementById('fileIn').click()">🖼️<span>Foto</span></button>
+                <button class="btn-action guide" onclick="toggleModal(true)">📖<span>Guida</span></button>
+                <button class="btn-action" onclick="drawShape('circle')">🟡<span>Cerchio</span></button>
+            </div>
+            <input type="file" id="fileIn" accept="image/*">
+        </div>
+    </div>
+</div>
+
+<!-- ============================= GUIDE MODAL ============================= -->
+<div id="info-modal">
+    <div class="guide-header"><h2>📖 Manuale Tecnico</h2></div>
+    <div class="guide-body">
+        <h3>1. Come usare il Campione</h3>
+        <p>Il campione è fondamentale: lavora un quadrato di prova con il tuo filo e il tuo uncinetto. Misura quante maglie e righe hai ottenuto per 10cm. Inserisci questi dati nell'app: calcolerà automaticamente quante catenelle di avvio e quante righe ti servono per le dimensioni desiderate.</p>
+        <h3>2. Le Catenelle di Avvio</h3>
+        <p>L'app calcola le catenelle basandosi sul campione delle catenelle (che può essere diverso dalle maglie lavorate). <b>Trucco:</b> Fai le catenelle con un uncinetto di 0.5mm più grande per evitare che il lavoro si curvi.</p>
+        <h3>3. Il Cambio Colore</h3>
+        <p>Chiudi l'ultima maglia del colore A usando il filo del colore B. In questo modo la maglia successiva sarà già del colore corretto.</p>
+        <h3>4. Come leggere lo Schema</h3>
+        <p>Inizia dalla riga più in basso (riga 1) e lavora verso l'alto. I numeri nelle celle indicano la posizione della maglia. Usa i tasti PREC/PROSS per navigare riga per riga.</p>
+        <button class="btn-nav" style="width:100%; margin-top:20px; background:#333; border-radius:10px; padding:14px; cursor:pointer;" onclick="toggleModal(false)">CHIUDI GUIDA</button>
+    </div>
+</div>
+
+<!-- ============================= APP LAYOUT (portrait=column, landscape=row) ============================= -->
+<div id="app-layout" style="display:flex; flex-direction:column; height:100dvh; width:100vw; overflow:hidden;">
+
+<!-- ============================= WORK UI ============================= -->
+<div id="work-ui">
+    <div class="nav-bar">
+        <button onclick="location.reload()" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">⚙️</button>
+        <button class="btn-zoom" onclick="changeZoom(-0.2)">–</button>
+        <button class="btn-zoom" onclick="changeZoom(0.2)">+</button>
+        <button class="btn-nav" onclick="move(-1)">▲ PREC.</button>
+        <div id="rNum" style="font-size:1.4rem; color:var(--accent); font-weight:bold; min-width:40px; text-align:center;">1</div>
+        <button class="btn-nav btn-next" onclick="move(1)">PROSS. ▼</button>
+    </div>
+    <div class="info-bar">
+        <div id="instruction-text">Calcolo avvio...</div>
+        <div id="instruction-sub"></div>
+        <div id="riassunto" class="summary"></div>
+    </div>
+    <div id="legenda"></div>
+</div>
+
+<!-- ============================= VIEWPORT ============================= -->
+<div id="viewport">
+    <div id="zoom-container"><table id="main-grid"></table></div>
+</div>
+
+</div><!-- end #app-layout -->
+<div id="minimap"><canvas id="mmCanvas"></canvas></div>
+<canvas id="hidden-cv" style="display:none"></canvas>
+
+<script>
+    let gridRows = [], rIdx = 0, imgSource = null;
+    let scale = 0.8, posX = 10, posY = 10, lastDist = 0, startX = 0, startY = 0;
+
+    // ===================== CALCOLO CAMPIONE =====================
+    function calcSample() {
+        const sampleCm    = parseFloat(document.getElementById('sampleCm').value)    || 10;
+        const sampleW     = parseFloat(document.getElementById('sampleW').value)     || 20;
+        const sampleH     = parseFloat(document.getElementById('sampleH').value)     || 20;
+        const sampleChainCm = parseFloat(document.getElementById('sampleChainCm').value) || 10;
+        const sampleChain = parseFloat(document.getElementById('sampleChain').value) || 13;
+        const cmW         = parseFloat(document.getElementById('cmW').value)         || 15;
+        const cmH         = parseFloat(document.getElementById('cmH').value)         || 15;
+
+        // Densità dal campione
+        const magliePerCm  = sampleW / sampleCm;   // maglie/cm in larghezza
+        const righePerCm   = sampleH / sampleCm;   // righe/cm in altezza
+        const catPerCm     = sampleChain / sampleChainCm; // catenelle/cm
+
+        // Risultati arrotondati
+        const totChains   = Math.round(cmW * catPerCm);
+        const totRows     = Math.round(cmH * righePerCm);
+        const totStitches = Math.round(cmW * magliePerCm);
+        const totTotal    = totRows * totStitches;
+
+        document.getElementById('res-chains').innerHTML   = totChains + '<span> cat.</span>';
+        document.getElementById('res-rows').innerHTML     = totRows   + '<span> rig.</span>';
+        document.getElementById('res-stitches').innerHTML = totStitches + '<span> mag.</span>';
+        document.getElementById('res-total').innerHTML    = totTotal  + '<span> tot.</span>';
+
+        document.getElementById('res-formula').innerHTML = 
+            `📌 Densità campione: <b>${magliePerCm.toFixed(2)} mag/cm</b> · <b>${righePerCm.toFixed(2)} rig/cm</b> · <b>${catPerCm.toFixed(2)} cat/cm</b><br>` +
+            `📐 ${cmW}cm × ${magliePerCm.toFixed(2)} = ${totStitches} maglie/riga<br>` +
+            `📏 ${cmH}cm × ${righePerCm.toFixed(2)} = ${totRows} righe<br>` +
+            `🔗 ${cmW}cm × ${catPerCm.toFixed(2)} = <b>${totChains} catenelle</b> (+1 per voltare = <b>${totChains+1}</b>)`;
+
+        return { totChains, totRows, totStitches, magliePerCm, righePerCm, catPerCm };
+    }
+
+    // Calcola subito al caricamento
+    calcSample();
+
+    // ===================== GENERATE =====================
+    function generate() {
+        if (!imgSource) return;
+        const { totChains, totRows, totStitches } = calcSample();
+
+        const tW = totStitches;
+        const tH = totRows;
+
+        document.getElementById('instruction-text').innerText =
+            `🔗 AVVIO: Fai ${totChains} catenelle (+1 per voltare = ${totChains+1} tot.)`;
+        document.getElementById('instruction-sub').innerText =
+            `Lavorerai ${tW} maglie per ${tH} righe`;
+
+        document.getElementById('setup').style.display = 'none';
+        document.getElementById('work-ui').style.display = 'block';
+        document.getElementById('minimap').style.display = 'block';
+
+        const cv = document.getElementById('hidden-cv');
+        const ctx = cv.getContext('2d');
+        cv.width = tW; cv.height = tH;
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = "white"; ctx.fillRect(0, 0, tW, tH);
+        ctx.drawImage(imgSource, 0, 0, tW, tH);
+
+        const limit = parseInt(document.getElementById('colorLimit').value);
+        if (limit > 0) {
+            const imgData = ctx.getImageData(0, 0, tW, tH);
+            const data = imgData.data;
+            const step = 255 / Math.sqrt(limit);
+            for (let i = 0; i < data.length; i += 4) {
+                data[i]   = Math.round(data[i]   / step) * step;
+                data[i+1] = Math.round(data[i+1] / step) * step;
+                data[i+2] = Math.round(data[i+2] / step) * step;
+            }
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        const mm = document.getElementById('mmCanvas');
+        mm.width = tW; mm.height = tH;
+        mm.getContext('2d').putImageData(ctx.getImageData(0, 0, tW, tH), 0, 0);
+
+        const pix = ctx.getImageData(0, 0, tW, tH).data;
+        const table = document.getElementById('main-grid');
+        table.innerHTML = ''; gridRows = [];
+
+        for (let y = 0; y < tH; y++) {
+            const tr = document.createElement('tr');
+            const rowArr = [];
+            const th = document.createElement('td');
+            th.className = 'r-idx';
+            th.innerText = (tH - y);
+            tr.appendChild(th);
+            for (let x = 0; x < tW; x++) {
+                const i = (y * tW + x) * 4;
+                const c = `rgb(${pix[i]},${pix[i+1]},${pix[i+2]})`;
+                const td = document.createElement('td');
+                td.style.backgroundColor = c;
+                td.innerText = x + 1;
+                tr.appendChild(td);
+                rowArr.push(c);
+            }
+            gridRows.push(rowArr);
+            table.appendChild(tr);
+        }
+
+        rIdx = gridRows.length - 1; // Parti dall'ultima riga (riga 1 del crochet)
+        update(); renderTransform();
+    }
+
+    // ===================== SHAPES =====================
+    function drawShape(type) {
+        const tc = document.createElement('canvas');
+        const tx = tc.getContext('2d');
+        tc.width = 100; tc.height = 100;
+        tx.fillStyle = "white"; tx.fillRect(0, 0, 100, 100);
+        tx.fillStyle = type === 'star' ? '#ffd700' : type === 'circle' ? '#ff9800' : '#d81b60';
+        if (type === 'heart') {
+            tx.beginPath(); tx.moveTo(50, 85);
+            tx.bezierCurveTo(50,80,15,55,15,35); tx.bezierCurveTo(15,10,48,10,50,35);
+            tx.bezierCurveTo(52,10,85,10,85,35); tx.bezierCurveTo(85,55,50,80,50,85); tx.fill();
+        } else if (type === 'star') {
+            tx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const r = i % 2 === 0 ? 45 : 20;
+                const a = Math.PI*2/10*i - Math.PI/2;
+                tx.lineTo(50 + Math.cos(a)*r, 50 + Math.sin(a)*r);
+            }
+            tx.fill();
+        } else if (type === 'paws') {
+            tx.beginPath(); tx.arc(50,65,25,0,Math.PI*2); tx.fill();
+            tx.beginPath(); tx.arc(25,35,12,0,Math.PI*2); tx.fill();
+            tx.beginPath(); tx.arc(50,22,12,0,Math.PI*2); tx.fill();
+            tx.beginPath(); tx.arc(75,35,12,0,Math.PI*2); tx.fill();
+        } else if (type === 'circle') {
+            tx.beginPath(); tx.arc(50,50,40,0,Math.PI*2); tx.fill();
+        }
+        imgSource = new Image();
+        imgSource.onload = () => generate();
+        imgSource.src = tc.toDataURL();
+    }
+
+    // ===================== FILE INPUT =====================
+    document.getElementById('fileIn').onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (f) => {
+            const img = new Image();
+            img.onload = () => { imgSource = img; generate(); };
+            img.src = f.target.result;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    // ===================== TOUCH / ZOOM =====================
+    const vp = document.getElementById('viewport');
+    vp.addEventListener('touchstart', e => {
+        if (e.touches.length === 2)
+            lastDist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
+        else { startX = e.touches[0].pageX - posX; startY = e.touches[0].pageY - posY; }
+    }, { passive: false });
+
+    vp.addEventListener('touchmove', e => {
+        e.preventDefault();
+        if (e.touches.length === 2) {
+            const dist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
+            scale = Math.min(Math.max(0.1, scale * (dist / lastDist)), 5);
+            lastDist = dist;
+        } else {
+            posX = e.touches[0].pageX - startX;
+            posY = e.touches[0].pageY - startY;
+        }
+        renderTransform();
+    }, { passive: false });
+
+    function changeZoom(amt) { scale = Math.min(Math.max(0.1, scale + amt), 5); renderTransform(); }
+    function renderTransform() { document.getElementById('zoom-container').style.transform = `translate(${posX}px,${posY}px) scale(${scale})`; }
+
+    // Ricalcola al cambio orientamento
+    window.addEventListener('orientationchange', () => setTimeout(renderTransform, 200));
+
+    function move(s) {
+        const newIdx = rIdx - s;
+        if (newIdx >= 0 && newIdx < gridRows.length) {
+            rIdx = newIdx; update();
+            const row = document.querySelectorAll('#main-grid tr')[rIdx];
+            posY = -row.offsetTop * scale + 100;
+            renderTransform();
+        }
+    }
+
+    // ===================== UPDATE ROW =====================
+    function update() {
+        const rows = document.querySelectorAll('#main-grid tr');
+        rows.forEach((r, i) => r.className = (i === rIdx) ? 'active-row' : 'dim-row');
+        document.getElementById('rNum').innerText = gridRows.length - rIdx;
+
+        const data = gridRows[rIdx];
+        let dots = '', sumHtml = 'SCHEMA RIGA: ';
+        let count = 1, last = data[0];
+
+        data.forEach((c, i) => {
+            const rgb = c.match(/\d+/g);
+            const br = (rgb[0]*299 + rgb[1]*587 + rgb[2]*114) / 1000;
+            dots += `<div class="dot" onclick="this.classList.toggle('done')" style="background:${c}; color:${br > 125 ? 'black' : 'white'}">${i+1}</div>`;
+            if (i > 0) {
+                if (c === last) { count++; }
+                else {
+                    const rgb2 = last.match(/\d+/g);
+                    const br2 = (rgb2[0]*299 + rgb2[1]*587 + rgb2[2]*114) / 1000;
+                    sumHtml += `<span style="background:${last}; color:${br2>125?'black':'white'}; padding:2px 7px; border-radius:5px; margin-right:4px;">${count}</span>`;
+                    last = c; count = 1;
+                }
+            }
+        });
+        const rgb3 = last.match(/\d+/g);
+        const br3 = (rgb3[0]*299 + rgb3[1]*587 + rgb3[2]*114) / 1000;
+        sumHtml += `<span style="background:${last}; color:${br3>125?'black':'white'}; padding:2px 7px; border-radius:5px;">${count}</span>`;
+
+        document.getElementById('legenda').innerHTML = dots;
+        document.getElementById('riassunto').innerHTML = sumHtml;
+    }
+
+    function toggleModal(show) { document.getElementById('info-modal').style.display = show ? 'block' : 'none'; }
+</script>
+</body>
+</html>
