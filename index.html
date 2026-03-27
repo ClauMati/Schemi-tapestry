@@ -317,7 +317,7 @@
         // Risultati arrotondati
         const totChains   = Math.round(cmW * catPerCm);
         const totRows     = Math.round(cmH * righePerCm);
-        const totStitches = Math.round(cmW * magliePerCm);
+        const totStitches = Math.round(cmW * catPerCm); // maglie/riga = catenelle di avvio
         const totTotal    = totRows * totStitches;
 
         document.getElementById('res-chains').innerHTML   = totChains + '<span> cat.</span>';
@@ -326,10 +326,10 @@
         document.getElementById('res-total').innerHTML    = totTotal  + '<span> tot.</span>';
 
         document.getElementById('res-formula').innerHTML = 
-            `📌 Densità campione: <b>${magliePerCm.toFixed(2)} mag/cm</b> · <b>${righePerCm.toFixed(2)} rig/cm</b> · <b>${catPerCm.toFixed(2)} cat/cm</b><br>` +
-            `📐 ${cmW}cm × ${magliePerCm.toFixed(2)} = ${totStitches} maglie/riga<br>` +
-            `📏 ${cmH}cm × ${righePerCm.toFixed(2)} = ${totRows} righe<br>` +
-            `🔗 ${cmW}cm × ${catPerCm.toFixed(2)} = <b>${totChains} catenelle</b> (+1 per voltare = <b>${totChains+1}</b>)`;
+            `📌 Densità campione: <b>${catPerCm.toFixed(2)} cat/cm</b> · <b>${righePerCm.toFixed(2)} rig/cm</b><br>` +
+            `🔗 ${cmW}cm × ${catPerCm.toFixed(2)} = <b>${totChains} catenelle</b> (+1 per voltare = <b>${totChains+1}</b>)<br>` +
+            `🧶 Maglie per riga = catenelle di avvio = <b>${totStitches}</b><br>` +
+            `📏 ${cmH}cm × ${righePerCm.toFixed(2)} = <b>${totRows} righe</b>`;
 
         return { totChains, totRows, totStitches, magliePerCm, righePerCm, catPerCm };
     }
