@@ -55,12 +55,32 @@
         .btn-action.photo { border-color: var(--s); }
         .btn-action.guide { border-color: var(--p); }
 
+        /* ===== RESUME BANNER ===== */
+        #resume-banner {
+            display: none;
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+            color: white;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        #resume-banner .rb-title { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.8; margin-bottom: 6px; }
+        #resume-banner .rb-info { font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+        #resume-banner .rb-sub { font-size: 0.78rem; opacity: 0.75; margin-bottom: 12px; }
+        #resume-banner .rb-btns { display: flex; gap: 8px; }
+        .btn-resume { flex: 1; padding: 12px; border-radius: 10px; border: none; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: all 0.15s; }
+        .btn-resume:active { transform: scale(0.97); }
+        .btn-resume.primary { background: #ffd700; color: #1b5e20; }
+        .btn-resume.danger { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); }
+
         /* ===== WORK UI ===== */
         #work-ui { position: relative; z-index: 1000; background: #222; border-bottom: 2px solid var(--p); display: none; }
         .nav-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px; gap: 6px; }
         .btn-zoom { background: #444; color: white; border: 1px solid #555; width: 44px; height: 44px; border-radius: 10px; font-size: 1.2rem; cursor: pointer; }
         .btn-nav { background: #333; color: white; border: 1px solid #444; padding: 12px; border-radius: 12px; flex: 1; font-weight: bold; font-size: 0.85rem; cursor: pointer; }
         .btn-next { background: var(--p) !important; border: none !important; }
+        .btn-settings { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
 
         .info-bar { padding: 10px; background: #2a2a2a; border-top: 1px solid #3d3d3d; font-family: monospace; }
         #instruction-text { color: var(--accent); font-weight: bold; margin-bottom: 5px; font-size: 0.9rem; }
@@ -76,12 +96,7 @@
         /* ===== LANDSCAPE ===== */
         @media (orientation: landscape) {
             #setup { overflow-y: auto; }
-
-            #app-layout {
-                flex-direction: row !important;
-            }
-
-            /* Sidebar sinistra con controlli */
+            #app-layout { flex-direction: row !important; }
             #work-ui {
                 display: flex !important;
                 flex-direction: column;
@@ -94,30 +109,13 @@
                 overflow-y: auto;
                 flex-shrink: 0;
             }
-            .nav-bar {
-                flex-direction: column;
-                padding: 10px 8px;
-                gap: 6px;
-            }
+            .nav-bar { flex-direction: column; padding: 10px 8px; gap: 6px; }
             .nav-bar button, .nav-bar div { width: 100%; }
             .btn-zoom { width: 100% !important; height: 40px; }
             .btn-nav { padding: 10px; font-size: 0.8rem; }
             #rNum { font-size: 1.8rem !important; padding: 6px 0; text-align: center; }
-
-            /* Viewport occupa tutto il resto */
-            #viewport {
-                height: 100dvh !important;
-                flex: 1 !important;
-            }
-
-            /* Legenda compatta nella sidebar */
-            #legenda {
-                flex-wrap: wrap;
-                overflow-x: unset;
-                overflow-y: auto;
-                flex: 1;
-                align-content: flex-start;
-            }
+            #viewport { height: 100dvh !important; flex: 1 !important; }
+            #legenda { flex-wrap: wrap; overflow-x: unset; overflow-y: auto; flex: 1; align-content: flex-start; }
             .dot { width: 32px; height: 32px; font-size: 10px; }
             .info-bar { font-size: 0.72rem; padding: 8px; }
             #instruction-text { font-size: 0.78rem; }
@@ -139,6 +137,16 @@
         .guide-header { background: var(--p); color: white; padding: 25px; text-align: center; }
         .guide-body { padding: 20px; line-height: 1.6; }
 
+        /* ===== SAVE INDICATOR ===== */
+        #save-toast {
+            position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+            background: #2e7d32; color: white; padding: 8px 18px; border-radius: 20px;
+            font-size: 0.78rem; font-weight: 700; z-index: 5000;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+            white-space: nowrap;
+        }
+        #save-toast.show { opacity: 1; }
+
         input[type=file] { display: none; }
     </style>
 </head>
@@ -151,6 +159,17 @@
         <p>Calcola catenelle e righe dal tuo campione</p>
     </div>
     <div class="setup-body">
+
+        <!-- RESUME BANNER (hidden by default, shown if saved project exists) -->
+        <div id="resume-banner">
+            <div class="rb-title">💾 Progetto Salvato</div>
+            <div class="rb-info" id="rb-info">—</div>
+            <div class="rb-sub" id="rb-sub">—</div>
+            <div class="rb-btns">
+                <button class="btn-resume primary" onclick="resumeProject()">▶ RIPRENDI</button>
+                <button class="btn-resume danger" onclick="clearProject()">🗑 Elimina</button>
+            </div>
+        </div>
 
         <!-- CAMPIONE -->
         <div class="section-card">
@@ -261,17 +280,19 @@
         <p>Chiudi l'ultima maglia del colore A usando il filo del colore B. In questo modo la maglia successiva sarà già del colore corretto.</p>
         <h3>4. Come leggere lo Schema</h3>
         <p>Inizia dalla riga più in basso (riga 1) e lavora verso l'alto. I numeri nelle celle indicano la posizione della maglia. Usa i tasti PREC/PROSS per navigare riga per riga.</p>
+        <h3>5. Salvataggio automatico 💾</h3>
+        <p>Il tuo progetto viene <b>salvato automaticamente</b> ogni volta che avanzi di riga. Alla prossima apertura dell'app troverai un banner verde per riprendere da dove avevi lasciato.</p>
         <button class="btn-nav" style="width:100%; margin-top:20px; background:#333; border-radius:10px; padding:14px; cursor:pointer;" onclick="toggleModal(false)">CHIUDI GUIDA</button>
     </div>
 </div>
 
-<!-- ============================= APP LAYOUT (portrait=column, landscape=row) ============================= -->
+<!-- ============================= APP LAYOUT ============================= -->
 <div id="app-layout" style="display:flex; flex-direction:column; height:100dvh; width:100vw; overflow:hidden;">
 
 <!-- ============================= WORK UI ============================= -->
 <div id="work-ui">
     <div class="nav-bar">
-        <button onclick="location.reload()" style="background:none; border:none; font-size:1.5rem; cursor:pointer;">⚙️</button>
+        <button class="btn-settings" onclick="confirmSettings()">⚙️</button>
         <button class="btn-zoom" onclick="changeZoom(-0.2)">–</button>
         <button class="btn-zoom" onclick="changeZoom(0.2)">+</button>
         <button class="btn-nav" onclick="move(-1)">▲ PREC.</button>
@@ -294,30 +315,124 @@
 </div><!-- end #app-layout -->
 <div id="minimap"><canvas id="mmCanvas"></canvas></div>
 <canvas id="hidden-cv" style="display:none"></canvas>
+<div id="save-toast">✅ Progetto salvato</div>
 
 <script>
+    const STORAGE_KEY = 'tapestry_project_v2';
     let gridRows = [], rIdx = 0, imgSource = null;
     let scale = 0.8, posX = 10, posY = 10, lastDist = 0, startX = 0, startY = 0;
+    let currentPixelData = null; // store raw pixel data for saving
+
+    // ===================== STORAGE HELPERS =====================
+    function saveProject() {
+        if (!currentPixelData || gridRows.length === 0) return;
+        const params = {
+            sampleCm:      document.getElementById('sampleCm').value,
+            sampleW:       document.getElementById('sampleW').value,
+            sampleH:       document.getElementById('sampleH').value,
+            sampleChainCm: document.getElementById('sampleChainCm').value,
+            sampleChain:   document.getElementById('sampleChain').value,
+            cmW:           document.getElementById('cmW').value,
+            cmH:           document.getElementById('cmH').value,
+            colorLimit:    document.getElementById('colorLimit').value,
+        };
+        const project = {
+            version: 2,
+            savedAt: new Date().toISOString(),
+            params,
+            rIdx,
+            totalRows: gridRows.length,
+            totalCols: gridRows[0].length,
+            pixels: currentPixelData, // base64 canvas snapshot
+        };
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
+            showToast();
+        } catch(e) {
+            // Storage full – skip silently
+            console.warn('Storage save failed:', e);
+        }
+    }
+
+    function loadProject() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return null;
+            return JSON.parse(raw);
+        } catch(e) { return null; }
+    }
+
+    function clearProject() {
+        localStorage.removeItem(STORAGE_KEY);
+        document.getElementById('resume-banner').style.display = 'none';
+    }
+
+    function showToast() {
+        const t = document.getElementById('save-toast');
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    // ===================== CHECK FOR SAVED PROJECT =====================
+    function checkSavedProject() {
+        const proj = loadProject();
+        if (!proj || !proj.pixels) return;
+
+        const banner = document.getElementById('resume-banner');
+        const dt = new Date(proj.savedAt);
+        const dateStr = dt.toLocaleDateString('it-IT', { day:'2-digit', month:'short', year:'numeric' });
+        const timeStr = dt.toLocaleTimeString('it-IT', { hour:'2-digit', minute:'2-digit' });
+
+        const currentRow = proj.totalRows - proj.rIdx;
+        document.getElementById('rb-info').textContent =
+            `${proj.params.cmW}×${proj.params.cmH}cm · riga ${currentRow}/${proj.totalRows}`;
+        document.getElementById('rb-sub').textContent =
+            `Salvato il ${dateStr} alle ${timeStr}`;
+        banner.style.display = 'block';
+    }
+
+    function resumeProject() {
+        const proj = loadProject();
+        if (!proj) return;
+
+        // Restore form values
+        const p = proj.params;
+        document.getElementById('sampleCm').value      = p.sampleCm;
+        document.getElementById('sampleW').value       = p.sampleW;
+        document.getElementById('sampleH').value       = p.sampleH;
+        document.getElementById('sampleChainCm').value = p.sampleChainCm;
+        document.getElementById('sampleChain').value   = p.sampleChain;
+        document.getElementById('cmW').value           = p.cmW;
+        document.getElementById('cmH').value           = p.cmH;
+        document.getElementById('colorLimit').value    = p.colorLimit;
+        calcSample();
+
+        // Restore image from saved pixel snapshot
+        const img = new Image();
+        img.onload = () => {
+            imgSource = img;
+            generateFromProject(proj);
+        };
+        img.src = proj.pixels;
+    }
 
     // ===================== CALCOLO CAMPIONE =====================
     function calcSample() {
-        const sampleCm    = parseFloat(document.getElementById('sampleCm').value)    || 10;
-        const sampleW     = parseFloat(document.getElementById('sampleW').value)     || 20;
-        const sampleH     = parseFloat(document.getElementById('sampleH').value)     || 20;
+        const sampleCm      = parseFloat(document.getElementById('sampleCm').value)    || 10;
+        const sampleW       = parseFloat(document.getElementById('sampleW').value)     || 20;
+        const sampleH       = parseFloat(document.getElementById('sampleH').value)     || 20;
         const sampleChainCm = parseFloat(document.getElementById('sampleChainCm').value) || 10;
-        const sampleChain = parseFloat(document.getElementById('sampleChain').value) || 13;
-        const cmW         = parseFloat(document.getElementById('cmW').value)         || 15;
-        const cmH         = parseFloat(document.getElementById('cmH').value)         || 15;
+        const sampleChain   = parseFloat(document.getElementById('sampleChain').value) || 13;
+        const cmW           = parseFloat(document.getElementById('cmW').value)         || 15;
+        const cmH           = parseFloat(document.getElementById('cmH').value)         || 15;
 
-        // Densità dal campione
-        const magliePerCm  = sampleW / sampleCm;   // maglie/cm in larghezza
-        const righePerCm   = sampleH / sampleCm;   // righe/cm in altezza
-        const catPerCm     = sampleChain / sampleChainCm; // catenelle/cm
+        const magliePerCm = sampleW / sampleCm;
+        const righePerCm  = sampleH / sampleCm;
+        const catPerCm    = sampleChain / sampleChainCm;
 
-        // Risultati arrotondati
         const totChains   = Math.round(cmW * catPerCm);
         const totRows     = Math.round(cmH * righePerCm);
-        const totStitches = Math.round(cmW * catPerCm); // maglie/riga = catenelle di avvio
+        const totStitches = Math.round(cmW * catPerCm);
         const totTotal    = totRows * totStitches;
 
         document.getElementById('res-chains').innerHTML   = totChains + '<span> cat.</span>';
@@ -325,7 +440,7 @@
         document.getElementById('res-stitches').innerHTML = totStitches + '<span> mag.</span>';
         document.getElementById('res-total').innerHTML    = totTotal  + '<span> tot.</span>';
 
-        document.getElementById('res-formula').innerHTML = 
+        document.getElementById('res-formula').innerHTML =
             `📌 Densità campione: <b>${catPerCm.toFixed(2)} cat/cm</b> · <b>${righePerCm.toFixed(2)} rig/cm</b><br>` +
             `🔗 ${cmW}cm × ${catPerCm.toFixed(2)} = <b>${totChains} catenelle</b> (+1 per voltare = <b>${totChains+1}</b>)<br>` +
             `🧶 Maglie per riga = catenelle di avvio = <b>${totStitches}</b><br>` +
@@ -334,14 +449,18 @@
         return { totChains, totRows, totStitches, magliePerCm, righePerCm, catPerCm };
     }
 
-    // Calcola subito al caricamento
     calcSample();
+    checkSavedProject();
 
-    // ===================== GENERATE =====================
+    // ===================== GENERATE (new project) =====================
     function generate() {
         if (!imgSource) return;
-        const { totChains, totRows, totStitches } = calcSample();
+        generateFromProject(null);
+    }
 
+    // ===================== GENERATE (shared core) =====================
+    function generateFromProject(savedProj) {
+        const { totChains, totRows, totStitches } = calcSample();
         const tW = totStitches;
         const tH = totRows;
 
@@ -374,6 +493,9 @@
             ctx.putImageData(imgData, 0, 0);
         }
 
+        // Save the processed pixel snapshot as dataURL for persistence
+        currentPixelData = cv.toDataURL('image/png');
+
         const mm = document.getElementById('mmCanvas');
         mm.width = tW; mm.height = tH;
         mm.getContext('2d').putImageData(ctx.getImageData(0, 0, tW, tH), 0, 0);
@@ -402,8 +524,16 @@
             table.appendChild(tr);
         }
 
-        rIdx = gridRows.length - 1; // Parti dall'ultima riga (riga 1 del crochet)
+        // Restore or start at last row
+        if (savedProj && savedProj.rIdx >= 0 && savedProj.rIdx < gridRows.length) {
+            rIdx = savedProj.rIdx;
+        } else {
+            rIdx = gridRows.length - 1;
+        }
+
         update(); renderTransform();
+        // Auto-save on initial generate
+        saveProject();
     }
 
     // ===================== SHAPES =====================
@@ -451,6 +581,16 @@
         reader.readAsDataURL(file);
     };
 
+    // ===================== SETTINGS BUTTON =====================
+    function confirmSettings() {
+        if (confirm('Tornare alle impostazioni? Il progetto attuale è salvato e potrai riprenderlo.')) {
+            document.getElementById('setup').style.display = 'block';
+            document.getElementById('work-ui').style.display = 'none';
+            document.getElementById('minimap').style.display = 'none';
+            checkSavedProject();
+        }
+    }
+
     // ===================== TOUCH / ZOOM =====================
     const vp = document.getElementById('viewport');
     vp.addEventListener('touchstart', e => {
@@ -475,7 +615,6 @@
     function changeZoom(amt) { scale = Math.min(Math.max(0.1, scale + amt), 5); renderTransform(); }
     function renderTransform() { document.getElementById('zoom-container').style.transform = `translate(${posX}px,${posY}px) scale(${scale})`; }
 
-    // Ricalcola al cambio orientamento
     window.addEventListener('orientationchange', () => setTimeout(renderTransform, 200));
 
     function move(s) {
@@ -485,6 +624,7 @@
             const row = document.querySelectorAll('#main-grid tr')[rIdx];
             posY = -row.offsetTop * scale + 100;
             renderTransform();
+            saveProject(); // 💾 Save on every row advance
         }
     }
 
