@@ -70,7 +70,6 @@
         #resume-banner .rb-sub { font-size: 0.78rem; opacity: 0.75; margin-bottom: 12px; }
         #resume-banner .rb-btns { display: flex; gap: 8px; }
         .btn-resume { flex: 1; padding: 12px; border-radius: 10px; border: none; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: all 0.15s; }
-        .btn-resume:active { transform: scale(0.97); }
         .btn-resume.primary { background: #ffd700; color: #1b5e20; }
         .btn-resume.danger { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); }
 
@@ -88,6 +87,7 @@
         .summary { font-size: 0.82rem; color: #bbb; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
         #legenda { background: #1a1a1a; padding: 10px 12px; overflow-x: auto; display: flex; gap: 8px; border-top: 1px solid #333; }
         .dot { width: 38px; height: 38px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px; font-weight: bold; border: 2px solid rgba(255,255,255,0.2); transition: 0.2s; cursor: pointer; }
+        .dot.selected { border: 3px solid var(--accent); transform: scale(1.1); }
         .dot.done { opacity: 0.2; transform: scale(0.82); border-color: transparent; }
 
         /* ===== VIEWPORT ===== */
@@ -152,7 +152,6 @@
 </head>
 <body>
 
-<!-- ============================= SETUP ============================= -->
 <div id="setup">
     <div class="setup-header">
         <h1>🧶 Tapestry Master</h1>
@@ -160,7 +159,6 @@
     </div>
     <div class="setup-body">
 
-        <!-- RESUME BANNER (hidden by default, shown if saved project exists) -->
         <div id="resume-banner">
             <div class="rb-title">💾 Progetto Salvato</div>
             <div class="rb-info" id="rb-info">—</div>
@@ -171,7 +169,6 @@
             </div>
         </div>
 
-        <!-- CAMPIONE -->
         <div class="section-card">
             <div class="section-title">📐 Il Tuo Campione</div>
             <div class="campione-block">
@@ -199,7 +196,6 @@
             </div>
         </div>
 
-        <!-- DIMENSIONI LAVORO -->
         <div class="section-card">
             <div class="section-title">📏 Dimensioni Finali</div>
             <div class="grid-inputs">
@@ -213,7 +209,6 @@
                 </div>
             </div>
 
-            <!-- RISULTATO CALCOLATO -->
             <div class="calc-preview" id="calc-preview">
                 <div class="calc-title">✅ Risultato Calcolato</div>
                 <div class="calc-grid">
@@ -238,7 +233,6 @@
             </div>
         </div>
 
-        <!-- DETTAGLIO COLORI -->
         <div class="section-card">
             <div class="section-title">🎨 Impostazioni Schema</div>
             <div class="input-group">
@@ -252,7 +246,6 @@
             </div>
         </div>
 
-        <!-- SHAPE / IMAGE -->
         <div class="section-card">
             <div class="section-title">🖼️ Scegli il Disegno</div>
             <div class="actions-grid">
@@ -268,7 +261,6 @@
     </div>
 </div>
 
-<!-- ============================= GUIDE MODAL ============================= -->
 <div id="info-modal">
     <div class="guide-header"><h2>📖 Manuale Tecnico</h2></div>
     <div class="guide-body">
@@ -276,20 +268,16 @@
         <p>Il campione è fondamentale: lavora un quadrato di prova con il tuo filo e il tuo uncinetto. Misura quante maglie e righe hai ottenuto per 10cm. Inserisci questi dati nell'app: calcolerà automaticamente quante catenelle di avvio e quante righe ti servono per le dimensioni desiderate.</p>
         <h3>2. Le Catenelle di Avvio</h3>
         <p>L'app calcola le catenelle basandosi sul campione delle catenelle (che può essere diverso dalle maglie lavorate). <b>Trucco:</b> Fai le catenelle con un uncinetto di 0.5mm più grande per evitare che il lavoro si curvi.</p>
-        <h3>3. Il Cambio Colore</h3>
-        <p>Chiudi l'ultima maglia del colore A usando il filo del colore B. In questo modo la maglia successiva sarà già del colore corretto.</p>
+        <h3>3. Correzione Pixel ✍️</h3>
+        <p>Tocca un colore nella legenda in basso per selezionarlo (avrà un bordo dorato), poi tocca un pixel nella tabella per colorarlo. Perfetto per correggere piccoli difetti!</p>
         <h3>4. Come leggere lo Schema</h3>
         <p>Inizia dalla riga più in basso (riga 1) e lavora verso l'alto. I numeri nelle celle indicano la posizione della maglia. Usa i tasti PREC/PROSS per navigare riga per riga.</p>
-        <h3>5. Salvataggio automatico 💾</h3>
-        <p>Il tuo progetto viene <b>salvato automaticamente</b> ogni volta che avanzi di riga. Alla prossima apertura dell'app troverai un banner verde per riprendere da dove avevi lasciato.</p>
         <button class="btn-nav" style="width:100%; margin-top:20px; background:#333; border-radius:10px; padding:14px; cursor:pointer;" onclick="toggleModal(false)">CHIUDI GUIDA</button>
     </div>
 </div>
 
-<!-- ============================= APP LAYOUT ============================= -->
 <div id="app-layout" style="display:flex; flex-direction:column; height:100dvh; width:100vw; overflow:hidden;">
 
-<!-- ============================= WORK UI ============================= -->
 <div id="work-ui">
     <div class="nav-bar">
         <button class="btn-settings" onclick="confirmSettings()">⚙️</button>
@@ -300,20 +288,18 @@
         <button class="btn-nav btn-next" onclick="move(1)">PROSS. ▼</button>
     </div>
     <div class="info-bar">
-        <div id="instruction-text">Calcolo avvio...</div>
+        <div id="instruction-text">Seleziona un colore sotto per correggere</div>
         <div id="instruction-sub"></div>
         <div id="riassunto" class="summary"></div>
     </div>
     <div id="legenda"></div>
 </div>
 
-<!-- ============================= VIEWPORT ============================= -->
 <div id="viewport">
     <div id="zoom-container"><table id="main-grid"></table></div>
 </div>
 
-</div><!-- end #app-layout -->
-<div id="minimap"><canvas id="mmCanvas"></canvas></div>
+</div><div id="minimap"><canvas id="mmCanvas"></canvas></div>
 <canvas id="hidden-cv" style="display:none"></canvas>
 <div id="save-toast">✅ Progetto salvato</div>
 
@@ -321,11 +307,12 @@
     const STORAGE_KEY = 'tapestry_project_v2';
     let gridRows = [], rIdx = 0, imgSource = null;
     let scale = 0.8, posX = 10, posY = 10, lastDist = 0, startX = 0, startY = 0;
-    let currentPixelData = null; // store raw pixel data for saving
+    let currentPixelData = null; 
+    let activeColor = null; // Colore selezionato per l'editing
 
     // ===================== STORAGE HELPERS =====================
     function saveProject() {
-        if (!currentPixelData || gridRows.length === 0) return;
+        if (gridRows.length === 0) return;
         const params = {
             sampleCm:      document.getElementById('sampleCm').value,
             sampleW:       document.getElementById('sampleW').value,
@@ -337,19 +324,16 @@
             colorLimit:    document.getElementById('colorLimit').value,
         };
         const project = {
-            version: 2,
+            version: 2.1,
             savedAt: new Date().toISOString(),
             params,
             rIdx,
-            totalRows: gridRows.length,
-            totalCols: gridRows[0].length,
-            pixels: currentPixelData, // base64 canvas snapshot
+            gridRows // Salviamo direttamente la matrice dei colori aggiornata
         };
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(project));
             showToast();
         } catch(e) {
-            // Storage full – skip silently
             console.warn('Storage save failed:', e);
         }
     }
@@ -357,8 +341,7 @@
     function loadProject() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return null;
-            return JSON.parse(raw);
+            return raw ? JSON.parse(raw) : null;
         } catch(e) { return null; }
     }
 
@@ -376,26 +359,20 @@
     // ===================== CHECK FOR SAVED PROJECT =====================
     function checkSavedProject() {
         const proj = loadProject();
-        if (!proj || !proj.pixels) return;
-
+        if (!proj || !proj.gridRows) return;
         const banner = document.getElementById('resume-banner');
         const dt = new Date(proj.savedAt);
         const dateStr = dt.toLocaleDateString('it-IT', { day:'2-digit', month:'short', year:'numeric' });
         const timeStr = dt.toLocaleTimeString('it-IT', { hour:'2-digit', minute:'2-digit' });
-
-        const currentRow = proj.totalRows - proj.rIdx;
-        document.getElementById('rb-info').textContent =
-            `${proj.params.cmW}×${proj.params.cmH}cm · riga ${currentRow}/${proj.totalRows}`;
-        document.getElementById('rb-sub').textContent =
-            `Salvato il ${dateStr} alle ${timeStr}`;
+        const currentRow = proj.gridRows.length - proj.rIdx;
+        document.getElementById('rb-info').textContent = `${proj.params.cmW}×${proj.params.cmH}cm · riga ${currentRow}/${proj.gridRows.length}`;
+        document.getElementById('rb-sub').textContent = `Salvato il ${dateStr} alle ${timeStr}`;
         banner.style.display = 'block';
     }
 
     function resumeProject() {
         const proj = loadProject();
         if (!proj) return;
-
-        // Restore form values
         const p = proj.params;
         document.getElementById('sampleCm').value      = p.sampleCm;
         document.getElementById('sampleW').value       = p.sampleW;
@@ -405,18 +382,15 @@
         document.getElementById('cmW').value           = p.cmW;
         document.getElementById('cmH').value           = p.cmH;
         document.getElementById('colorLimit').value    = p.colorLimit;
-        calcSample();
-
-        // Restore image from saved pixel snapshot
-        const img = new Image();
-        img.onload = () => {
-            imgSource = img;
-            generateFromProject(proj);
-        };
-        img.src = proj.pixels;
+        
+        gridRows = proj.gridRows;
+        rIdx = proj.rIdx;
+        
+        setupWorkspace();
+        renderTableFromData();
     }
 
-    // ===================== CALCOLO CAMPIONE =====================
+    // ===================== CORE LOGIC =====================
     function calcSample() {
         const sampleCm      = parseFloat(document.getElementById('sampleCm').value)    || 10;
         const sampleW       = parseFloat(document.getElementById('sampleW').value)     || 20;
@@ -425,118 +399,27 @@
         const sampleChain   = parseFloat(document.getElementById('sampleChain').value) || 13;
         const cmW           = parseFloat(document.getElementById('cmW').value)         || 15;
         const cmH           = parseFloat(document.getElementById('cmH').value)         || 15;
-
         const magliePerCm = sampleW / sampleCm;
         const righePerCm  = sampleH / sampleCm;
         const catPerCm    = sampleChain / sampleChainCm;
-
         const totChains   = Math.round(cmW * catPerCm);
         const totRows     = Math.round(cmH * righePerCm);
         const totStitches = Math.round(cmW * catPerCm);
         const totTotal    = totRows * totStitches;
-
         document.getElementById('res-chains').innerHTML   = totChains + '<span> cat.</span>';
         document.getElementById('res-rows').innerHTML     = totRows   + '<span> rig.</span>';
         document.getElementById('res-stitches').innerHTML = totStitches + '<span> mag.</span>';
         document.getElementById('res-total').innerHTML    = totTotal  + '<span> tot.</span>';
-
-        document.getElementById('res-formula').innerHTML =
-            `📌 Densità campione: <b>${catPerCm.toFixed(2)} cat/cm</b> · <b>${righePerCm.toFixed(2)} rig/cm</b><br>` +
-            `🔗 ${cmW}cm × ${catPerCm.toFixed(2)} = <b>${totChains} catenelle</b> (+1 per voltare = <b>${totChains+1}</b>)<br>` +
-            `🧶 Maglie per riga = catenelle di avvio = <b>${totStitches}</b><br>` +
-            `📏 ${cmH}cm × ${righePerCm.toFixed(2)} = <b>${totRows} righe</b>`;
-
+        document.getElementById('res-formula').innerHTML = `📌 Densità: ${catPerCm.toFixed(2)} cat/cm · ${righePerCm.toFixed(2)} rig/cm<br>🔗 Avvio: <b>${totChains}+1 cat.</b> | Maglie: <b>${totStitches}</b> | Righe: <b>${totRows}</b>`;
         return { totChains, totRows, totStitches, magliePerCm, righePerCm, catPerCm };
     }
 
-    calcSample();
-    checkSavedProject();
-
-    // ===================== GENERATE (new project) =====================
-    function generate() {
-        if (!imgSource) return;
-        generateFromProject(null);
-    }
-
-    // ===================== GENERATE (shared core) =====================
-    function generateFromProject(savedProj) {
-        const { totChains, totRows, totStitches } = calcSample();
-        const tW = totStitches;
-        const tH = totRows;
-
-        document.getElementById('instruction-text').innerText =
-            `🔗 AVVIO: Fai ${totChains} catenelle (+1 per voltare = ${totChains+1} tot.)`;
-        document.getElementById('instruction-sub').innerText =
-            `Lavorerai ${tW} maglie per ${tH} righe`;
-
+    function setupWorkspace() {
         document.getElementById('setup').style.display = 'none';
         document.getElementById('work-ui').style.display = 'block';
         document.getElementById('minimap').style.display = 'block';
-
-        const cv = document.getElementById('hidden-cv');
-        const ctx = cv.getContext('2d');
-        cv.width = tW; cv.height = tH;
-        ctx.imageSmoothingEnabled = false;
-        ctx.fillStyle = "white"; ctx.fillRect(0, 0, tW, tH);
-        ctx.drawImage(imgSource, 0, 0, tW, tH);
-
-        const limit = parseInt(document.getElementById('colorLimit').value);
-        if (limit > 0) {
-            const imgData = ctx.getImageData(0, 0, tW, tH);
-            const data = imgData.data;
-            const step = 255 / Math.sqrt(limit);
-            for (let i = 0; i < data.length; i += 4) {
-                data[i]   = Math.round(data[i]   / step) * step;
-                data[i+1] = Math.round(data[i+1] / step) * step;
-                data[i+2] = Math.round(data[i+2] / step) * step;
-            }
-            ctx.putImageData(imgData, 0, 0);
-        }
-
-        // Save the processed pixel snapshot as dataURL for persistence
-        currentPixelData = cv.toDataURL('image/png');
-
-        const mm = document.getElementById('mmCanvas');
-        mm.width = tW; mm.height = tH;
-        mm.getContext('2d').putImageData(ctx.getImageData(0, 0, tW, tH), 0, 0);
-
-        const pix = ctx.getImageData(0, 0, tW, tH).data;
-        const table = document.getElementById('main-grid');
-        table.innerHTML = ''; gridRows = [];
-
-        for (let y = 0; y < tH; y++) {
-            const tr = document.createElement('tr');
-            const rowArr = [];
-            const th = document.createElement('td');
-            th.className = 'r-idx';
-            th.innerText = (tH - y);
-            tr.appendChild(th);
-            for (let x = 0; x < tW; x++) {
-                const i = (y * tW + x) * 4;
-                const c = `rgb(${pix[i]},${pix[i+1]},${pix[i+2]})`;
-                const td = document.createElement('td');
-                td.style.backgroundColor = c;
-                td.innerText = x + 1;
-                tr.appendChild(td);
-                rowArr.push(c);
-            }
-            gridRows.push(rowArr);
-            table.appendChild(tr);
-        }
-
-        // Restore or start at last row
-        if (savedProj && savedProj.rIdx >= 0 && savedProj.rIdx < gridRows.length) {
-            rIdx = savedProj.rIdx;
-        } else {
-            rIdx = gridRows.length - 1;
-        }
-
-        update(); renderTransform();
-        // Auto-save on initial generate
-        saveProject();
     }
 
-    // ===================== SHAPES =====================
     function drawShape(type) {
         const tc = document.createElement('canvas');
         const tx = tc.getContext('2d');
@@ -544,123 +427,171 @@
         tx.fillStyle = "white"; tx.fillRect(0, 0, 100, 100);
         tx.fillStyle = type === 'star' ? '#ffd700' : type === 'circle' ? '#ff9800' : '#d81b60';
         if (type === 'heart') {
-            tx.beginPath(); tx.moveTo(50, 85);
-            tx.bezierCurveTo(50,80,15,55,15,35); tx.bezierCurveTo(15,10,48,10,50,35);
-            tx.bezierCurveTo(52,10,85,10,85,35); tx.bezierCurveTo(85,55,50,80,50,85); tx.fill();
+            tx.beginPath(); tx.moveTo(50, 85); tx.bezierCurveTo(50,80,15,55,15,35); tx.bezierCurveTo(15,10,48,10,50,35); tx.bezierCurveTo(52,10,85,10,85,35); tx.bezierCurveTo(85,55,50,80,50,85); tx.fill();
         } else if (type === 'star') {
-            tx.beginPath();
-            for (let i = 0; i < 10; i++) {
-                const r = i % 2 === 0 ? 45 : 20;
-                const a = Math.PI*2/10*i - Math.PI/2;
-                tx.lineTo(50 + Math.cos(a)*r, 50 + Math.sin(a)*r);
-            }
-            tx.fill();
+            tx.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 === 0 ? 45 : 20; const a = Math.PI*2/10*i - Math.PI/2; tx.lineTo(50 + Math.cos(a)*r, 50 + Math.sin(a)*r); } tx.fill();
         } else if (type === 'paws') {
-            tx.beginPath(); tx.arc(50,65,25,0,Math.PI*2); tx.fill();
-            tx.beginPath(); tx.arc(25,35,12,0,Math.PI*2); tx.fill();
-            tx.beginPath(); tx.arc(50,22,12,0,Math.PI*2); tx.fill();
-            tx.beginPath(); tx.arc(75,35,12,0,Math.PI*2); tx.fill();
+            tx.beginPath(); tx.arc(50,65,25,0,Math.PI*2); tx.fill(); tx.beginPath(); tx.arc(25,35,12,0,Math.PI*2); tx.fill(); tx.beginPath(); tx.arc(50,22,12,0,Math.PI*2); tx.fill(); tx.beginPath(); tx.arc(75,35,12,0,Math.PI*2); tx.fill();
         } else if (type === 'circle') {
             tx.beginPath(); tx.arc(50,50,40,0,Math.PI*2); tx.fill();
         }
         imgSource = new Image();
-        imgSource.onload = () => generate();
+        imgSource.onload = processImage;
         imgSource.src = tc.toDataURL();
     }
 
-    // ===================== FILE INPUT =====================
-    document.getElementById('fileIn').onchange = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (f) => {
-            const img = new Image();
-            img.onload = () => { imgSource = img; generate(); };
-            img.src = f.target.result;
-        };
-        reader.readAsDataURL(file);
-    };
-
-    // ===================== SETTINGS BUTTON =====================
-    function confirmSettings() {
-        if (confirm('Tornare alle impostazioni? Il progetto attuale è salvato e potrai riprenderlo.')) {
-            document.getElementById('setup').style.display = 'block';
-            document.getElementById('work-ui').style.display = 'none';
-            document.getElementById('minimap').style.display = 'none';
-            checkSavedProject();
+    function processImage() {
+        const { totRows, totStitches } = calcSample();
+        setupWorkspace();
+        const cv = document.getElementById('hidden-cv');
+        const ctx = cv.getContext('2d');
+        cv.width = totStitches; cv.height = totRows;
+        ctx.fillStyle = "white"; ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(imgSource, 0, 0, totStitches, totRows);
+        
+        const limit = parseInt(document.getElementById('colorLimit').value);
+        if (limit > 0) {
+            const imgData = ctx.getImageData(0, 0, cv.width, cv.height);
+            const d = imgData.data;
+            const step = 255 / Math.sqrt(limit);
+            for (let i = 0; i < d.length; i += 4) {
+                d[i] = Math.round(d[i]/step)*step; d[i+1] = Math.round(d[i+1]/step)*step; d[i+2] = Math.round(d[i+2]/step)*step;
+            }
+            ctx.putImageData(imgData, 0, 0);
         }
+
+        const pix = ctx.getImageData(0, 0, cv.width, cv.height).data;
+        gridRows = [];
+        for (let y = 0; y < totRows; y++) {
+            const rowArr = [];
+            for (let x = 0; x < totStitches; x++) {
+                const i = (y * totStitches + x) * 4;
+                rowArr.push(`rgb(${pix[i]},${pix[i+1]},${pix[i+2]})`);
+            }
+            gridRows.push(rowArr);
+        }
+        rIdx = gridRows.length - 1;
+        renderTableFromData();
+        saveProject();
     }
 
-    // ===================== TOUCH / ZOOM =====================
-    const vp = document.getElementById('viewport');
-    vp.addEventListener('touchstart', e => {
-        if (e.touches.length === 2)
-            lastDist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
-        else { startX = e.touches[0].pageX - posX; startY = e.touches[0].pageY - posY; }
-    }, { passive: false });
-
-    vp.addEventListener('touchmove', e => {
-        e.preventDefault();
-        if (e.touches.length === 2) {
-            const dist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
-            scale = Math.min(Math.max(0.1, scale * (dist / lastDist)), 5);
-            lastDist = dist;
-        } else {
-            posX = e.touches[0].pageX - startX;
-            posY = e.touches[0].pageY - startY;
-        }
-        renderTransform();
-    }, { passive: false });
-
-    function changeZoom(amt) { scale = Math.min(Math.max(0.1, scale + amt), 5); renderTransform(); }
-    function renderTransform() { document.getElementById('zoom-container').style.transform = `translate(${posX}px,${posY}px) scale(${scale})`; }
-
-    window.addEventListener('orientationchange', () => setTimeout(renderTransform, 200));
-
-    function move(s) {
-        const newIdx = rIdx - s;
-        if (newIdx >= 0 && newIdx < gridRows.length) {
-            rIdx = newIdx; update();
-            const row = document.querySelectorAll('#main-grid tr')[rIdx];
-            posY = -row.offsetTop * scale + 100;
-            renderTransform();
-            saveProject(); // 💾 Save on every row advance
-        }
+    function renderTableFromData() {
+        const table = document.getElementById('main-grid');
+        table.innerHTML = '';
+        gridRows.forEach((row, y) => {
+            const tr = document.createElement('tr');
+            const th = document.createElement('td');
+            th.className = 'r-idx'; th.innerText = (gridRows.length - y);
+            tr.appendChild(th);
+            row.forEach((color, x) => {
+                const td = document.createElement('td');
+                td.style.backgroundColor = color;
+                td.innerText = x + 1;
+                td.onclick = () => patchPixel(y, x, td);
+                tr.appendChild(td);
+            });
+            table.appendChild(tr);
+        });
+        updateRowUI();
+        updateMinimap();
     }
 
-    // ===================== UPDATE ROW =====================
-    function update() {
+    function patchPixel(y, x, td) {
+        if (!activeColor) {
+            alert("Tocca prima un colore nella legenda sotto per selezionarlo!");
+            return;
+        }
+        gridRows[y][x] = activeColor;
+        td.style.backgroundColor = activeColor;
+        updateMinimap();
+        if (y === rIdx) updateRowUI();
+        saveProject();
+    }
+
+    function updateMinimap() {
+        const mm = document.getElementById('mmCanvas');
+        const ctx = mm.getContext('2d');
+        mm.width = gridRows[0].length; mm.height = gridRows.length;
+        gridRows.forEach((row, y) => {
+            row.forEach((color, x) => {
+                ctx.fillStyle = color; ctx.fillRect(x, y, 1, 1);
+            });
+        });
+    }
+
+    function updateRowUI() {
         const rows = document.querySelectorAll('#main-grid tr');
         rows.forEach((r, i) => r.className = (i === rIdx) ? 'active-row' : 'dim-row');
         document.getElementById('rNum').innerText = gridRows.length - rIdx;
 
         const data = gridRows[rIdx];
-        let dots = '', sumHtml = 'SCHEMA RIGA: ';
-        let count = 1, last = data[0];
-
-        data.forEach((c, i) => {
+        const unique = [...new Set(gridRows.flat())];
+        
+        // Legenda per selezione colore
+        let legHtml = '';
+        unique.forEach(c => {
             const rgb = c.match(/\d+/g);
             const br = (rgb[0]*299 + rgb[1]*587 + rgb[2]*114) / 1000;
-            dots += `<div class="dot" onclick="this.classList.toggle('done')" style="background:${c}; color:${br > 125 ? 'black' : 'white'}">${i+1}</div>`;
-            if (i > 0) {
-                if (c === last) { count++; }
-                else {
-                    const rgb2 = last.match(/\d+/g);
-                    const br2 = (rgb2[0]*299 + rgb2[1]*587 + rgb2[2]*114) / 1000;
-                    sumHtml += `<span style="background:${last}; color:${br2>125?'black':'white'}; padding:2px 7px; border-radius:5px; margin-right:4px;">${count}</span>`;
-                    last = c; count = 1;
-                }
-            }
+            const isSel = (c === activeColor) ? 'selected' : '';
+            legHtml += `<div class="dot ${isSel}" onclick="selectColor('${c}', this)" style="background:${c}; color:${br > 125 ? 'black' : 'white'}">🎨</div>`;
         });
-        const rgb3 = last.match(/\d+/g);
-        const br3 = (rgb3[0]*299 + rgb3[1]*587 + rgb3[2]*114) / 1000;
-        sumHtml += `<span style="background:${last}; color:${br3>125?'black':'white'}; padding:2px 7px; border-radius:5px;">${count}</span>`;
+        document.getElementById('legenda').innerHTML = legHtml;
 
-        document.getElementById('legenda').innerHTML = dots;
+        // Riassunto riga
+        let sumHtml = 'LAVORA: ', count = 1, last = data[0];
+        for(let i=1; i<=data.length; i++){
+            if(i < data.length && data[i] === last) count++;
+            else {
+                const rgb = last.match(/\d+/g);
+                const br = (rgb[0]*299 + rgb[1]*587 + rgb[2]*114) / 1000;
+                sumHtml += `<span style="background:${last}; color:${br>125?'black':'white'}; padding:2px 7px; border-radius:5px; margin-right:4px;">${count}</span>`;
+                if(i < data.length) { last = data[i]; count = 1; }
+            }
+        }
         document.getElementById('riassunto').innerHTML = sumHtml;
     }
 
+    function selectColor(color, el) {
+        activeColor = color;
+        document.querySelectorAll('.dot').forEach(d => d.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+
+    function move(s) {
+        const newIdx = rIdx - s;
+        if (newIdx >= 0 && newIdx < gridRows.length) {
+            rIdx = newIdx; updateRowUI();
+            const row = document.querySelectorAll('#main-grid tr')[rIdx];
+            posY = -row.offsetTop * scale + 100;
+            renderTransform();
+            saveProject();
+        }
+    }
+
+    // Zoom & Pan
+    function changeZoom(amt) { scale = Math.min(Math.max(0.1, scale + amt), 5); renderTransform(); }
+    function renderTransform() { document.getElementById('zoom-container').style.transform = `translate(${posX}px,${posY}px) scale(${scale})`; }
+    const vp = document.getElementById('viewport');
+    vp.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) { startX = e.touches[0].pageX - posX; startY = e.touches[0].pageY - posY; }
+    }, { passive: false });
+    vp.addEventListener('touchmove', e => {
+        if (e.touches.length === 1) {
+            e.preventDefault(); posX = e.touches[0].pageX - startX; posY = e.touches[0].pageY - startY; renderTransform();
+        }
+    }, { passive: false });
+
+    document.getElementById('fileIn').onchange = (e) => {
+        const reader = new FileReader();
+        reader.onload = (f) => { imgSource = new Image(); imgSource.onload = processImage; imgSource.src = f.target.result; };
+        reader.readAsDataURL(e.target.files[0]);
+    };
+
+    function confirmSettings() { if(confirm('Tornare al menu?')) location.reload(); }
     function toggleModal(show) { document.getElementById('info-modal').style.display = show ? 'block' : 'none'; }
+
+    calcSample();
+    checkSavedProject();
 </script>
 </body>
 </html>
